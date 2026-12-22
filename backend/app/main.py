@@ -22,7 +22,9 @@ def migrate_existing_database():
 migrate_existing_database()
 
 app = FastAPI(title="ShareBite API", version="2.0.0", description="Role-separated food donation and NGO review API.")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware,
+                   allow_origins=["https://sharebite-laparathon-9yoljxee5-gulshan971s-projects.vercel.app",  "https://sharebite.vercel.app", "http://localhost:5173", "http://127.0.0.1:5173"],
+                   allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.include_router(auth.router)
 app.include_router(donations.router)
 app.include_router(verification.router)
