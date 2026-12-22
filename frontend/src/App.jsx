@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Plus, Sparkles, AlertCircle, RefreshCw, LogOut } from "lucide-react";
+import { Plus, Sparkles, AlertCircle, RefreshCw } from "lucide-react";
 import Sidebar from "./components/common/Sidebar";
 import Topbar from "./components/common/Topbar";
 import StatsCards from "./components/dashboard/StatsCards";
@@ -8,10 +8,11 @@ import DonationList from "./components/donations/DonationList";
 import DonationFormModal from "./components/donations/DonationFormModal";
 import ReviewPanel from "./components/verification/ReviewPanel";
 import AuthPage from "./pages/AuthPage";
+import StoryMode from "./pages/StoryMode";
 import { useAuth } from "./context/AuthContext";
 import { api } from "./services/apiClient";
 
-const PAGE_LABELS = { discover: "Discover food", claimed: "My claimed food", "my-donations": "My donations", verification: "Food verification" };
+const PAGE_LABELS = { discover: "Discover food", claimed: "My claimed food", "my-donations": "My donations", verification: "Food verification", story: "The Last Plate" };
 export default function App() {
   const { user, loading: authLoading, logout } = useAuth();
   const role = user?.role || "ngo";
@@ -49,11 +50,13 @@ export default function App() {
   return <div className="app-shell">
     <Sidebar role={role} user={user} page={page} setPage={setPage} mobileMenu={mobileMenu} setMobileMenu={setMobileMenu} claimedCount={claimedCount} notify={notify} onLogout={logout}/>
     <main className="main-content"><Topbar title={pageTitle} setMobileMenu={setMobileMenu} notify={notify} user={user} apiStatus={loadError ? "API OFFLINE" : loading ? "SYNCING" : "API CONNECTED"} onLogout={logout}/><div className="page-wrap">
+      {page === "story" ? <StoryMode/> : <>
       <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> LET'S MAKE AN IMPACT TODAY</div><h1>{page === "discover" ? `Welcome, ${user.organization_name}` : page === "claimed" ? "Your claimed donations" : page === "my-donations" ? "Your food donations" : "Food safety review"}</h1><p>{page === "discover" ? "Find reviewed surplus food and turn it into someone’s next meal." : page === "claimed" ? "Keep track of food your organisation has rescued." : page === "my-donations" ? "Share surplus food and follow its verification and collection status." : "Review donor declarations and evidence before food can be claimed."}</p></div><div className="welcome-actions">{role === "donor" && <button className="primary-btn" onClick={() => setShowForm(true)}><Plus size={17}/> Add donation</button>}</div></section>
       <StatsCards donations={donations}/>
       {loadError && <div className="api-error"><AlertCircle size={18}/><div><b>Cannot reach ShareBite backend</b><span>{loadError} — start the FastAPI server and retry.</span></div><button className="secondary-btn" onClick={refresh}><RefreshCw size={15}/> Retry</button></div>}
       <section className="content-grid"><DonationList donations={donations} role={role} currentUser={user} query={query} setQuery={setQuery} category={category} setCategory={setCategory} page={page} onClaim={claim} onCollected={collected} onReview={setReviewing}/><RightSidebar donations={donations}/></section>
       <footer>© 2026 ShareBite <span>·</span> Built for communities, powered by kindness. <span className="footer-right">A little food can make a big difference. ♥</span></footer>
+      </>}
     </div></main>
     {showForm && <DonationFormModal onClose={() => setShowForm(false)} onSubmit={createDonation} busy={busy}/>}
     {reviewing && <ReviewPanel donation={reviewing} onClose={() => setReviewing(null)} onReview={review} busy={busy}/>}
